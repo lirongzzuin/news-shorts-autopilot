@@ -1,0 +1,30 @@
+# 미국 주요 지표 발표일. 자료: 미국 관리예산처(OMB) "Schedule of Release Dates for Principal Federal Economic Indicators for 2027"
+# 해마다 가을에 새로 나온다 → 2027년 12월 전에 2028년 표로 바꾸기. 연준 일정(FOMC·의사록·휴일)은 연준 누리집에서 매번 읽는다.
+source = "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf"
+year = 2027
+nyse_extra_holidays = ["2027-03-26"]   # 성금요일 (연준 휴일 목록에 없음)
+
+[[release]]   # days = 1월~12월, time = 미 동부 시각
+name = "미국 고용보고서"
+time = "08:30"
+days = [8, 5, 5, 2, 7, 4, 2, 6, 3, 8, 5, 3]
+[[release]]
+name = "미국 소비자물가(CPI)"
+time = "08:30"
+days = [13, 11, 10, 13, 12, 10, 14, 11, 14, 14, 10, 10]
+[[release]]
+name = "미국 생산자물가(PPI)"
+time = "08:30"
+days = [14, 12, 12, 14, 13, 11, 15, 10, 10, 15, 12, 15]
+[[release]]
+name = "미국 소매판매"
+time = "08:30"
+days = [15, 17, 16, 16, 14, 16, 16, 16, 16, 15, 16, 15]
+[[release]]
+name = "미국 개인소비지출 물가(PCE)"
+time = "08:30"
+days = [28, 25, 31, 29, 27, 25, 29, 25, 30, 28, 24, 22]
+[[release]]
+name = "미국 국내총생산(GDP)"
+time = "08:30"
+days = [28, 25, 31, 29, 27, 25, 29, 25, 30, 28, 24, 22]

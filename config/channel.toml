@@ -1,0 +1,141 @@
+# 채널 설정. 바꾼 뒤 ./am selftest 로 확인
+[channel]
+name = "데모채널"                  # youtube.com/@demo_channel
+id = "UC0000000000000000000000"  # 이 채널이 아니면 올리지 않는다
+tagline = "뉴스에서 내 지갑까지"
+
+[storage]
+ssd = "/Volumes/Archive/aimoney"    # 주 경로: 외장 하드(WD 4TB, 매일 Backup 으로 사본). 무거운 것(영상·음악·3D 배경·도구)은 모두 여기 (2026-12-30 외장 SSD 에서 옮김. docs/STORAGE.md)
+spare = ["/Volumes/ExtSSD/aimoney"]  # 예비 경로: 하드가 연결돼 있지 않을 때만 쓴다. 음악·배경·사진·예비 영상의 사본을 매일 저녁 맞춰 둔다. scripts/run.sh 의 ROOTS 와 같아야 한다 (시험이 확인)
+min_free_gb = 10
+keep_work_days = 3               # 중간 파일
+keep_out_days = 730              # 완성 영상 (하드는 넉넉해서 2년. 한 주에 약 3GB)
+
+[claude]                         # Claude Code 구독 사용량을 쓴다 (별도 API 요금 없음)
+write = "opus"
+light = "sonnet"
+
+[voice]
+engine = "qwen"                  # qwen = 자연스러운 음성(aimoney/voice.py) · supertonic = 기본 음성만
+temperature = 0.6                # 억양의 자유로움. 0.6~0.9 를 재 보니 높낮이는 같고 0.6 이 안정적 (docs/VOICE.md)
+spread = 0                       # 조각내 붙여 억양을 넓히는 옛 방식(반음). 기계음처럼 들려 끔 (2026-12-25 채널 주인). 자매 채널은 자기 값을 쓴다
+widen_max = 1.6                  # 목표에 모자랄 때 넓히는 한도(배)
+stress = 2.6                     # 화면에서 노랗게 칠하는 핵심 낱말을 읽을 때 올리는 높이(반음)
+bend = 3.0                       # 높낮이의 목표(반음). 소리를 조각내지 않고 부드럽게만 휜다, 최대 1.35배. 0 이면 원래 억양 그대로
+takes = 2                        # 장면마다 바르게 읽은 것을 이만큼 모아 더 생기 있는 것을 고른다
+clear_ref = false                # 견본 음색 보정. 기계음처럼 들려 끔: 원래 녹음 그대로
+polish = false                   # 완성된 목소리 음색 보정. 끔
+clear = true                     # 완성음 음색 보정의 기본값. 자매 채널이 빌려 쓰는 값이고, 데모채널는 아래 polish 를 쓴다
+under = 0.13                     # 말하는 동안 음악 크기(배). 0.27 → 0.13: 말소리와 약 20dB 차이 (W3C 권고)
+same = 0                         # 문장끼리 높이를 되돌리는 옛 방식. 기계음 원인이 될 수 있어 끔
+rest = 0.6                       # 말 사이 쉼의 한도(초)
+name = "M4"                      # 기본 음성(대신 읽을 때)의 음색 M1~M5 / F1~F5. 견본과 같은 M4
+speed = 1.08
+ref = "owner"                    # secrets/voice/owner/ref.wav + ref.txt (채널 주인 본인 목소리). 지우면 합성 음성 견본
+pitch = 1.0                      # 반음. 본인 목소리에서 살짝 높게
+tempo = 1.1235                   # 빠르기 (1.07 에서 5% 빠르게, 채널 주인 요청 2026-12-23)
+ending = 0.16                    # "~다" 로 끝나는 문장의 마지막 모음 길이(초). "다아" 처럼 또렷하게. 0 이면 끔
+rate = 7.1                       # 1초에 읽는 글자 수(빈칸 제외, 장면 사이 쉼 포함). 목소리·빠르기를 바꾸면 다시 잰다 (2026-12-23: 같은 대본이 5% 짧아짐)
+top_p = 0.85                     # 본인 목소리는 0.6 / 0.85 가 가장 안정적
+
+[video]
+fps = 30
+workers = 3
+short_seconds = [68, 108]        # 채널 20곳 2,617편을 다시 재 보니 길이 자체는 차이가 없었다(docs/GROWTH.md). 이야기 하나에 필요한 만큼만
+long_seconds = [510, 640]         # 8분이 넘어야 중간 광고를 넣을 수 있고, 비슷한 채널은 12분 이상이 더 잘됐다. 인증 전 채널 한도는 15분
+
+[publish]
+mode = "youtube"                 # youtube = 비공개 업로드 + 예약 공개 / folder = 파일만 준비
+min_hold_minutes = 12            # 올린 뒤 공개까지의 최소 시간 (유튜브가 영상을 처리하고 점검이 확인할 시간)
+category_id = "25"               # 뉴스/정치
+forbid_handles = ["@other_channel"]  # 이 채널로는 절대 올리지 않는다 (육아 채널 보호)
+
+[slots]                          # 공개 시각. 만드는 시각은 scripts/install.sh (docs/SCHEDULE.md)
+morning = "07:40"                # 출근길. 간밤의 FOMC·미국 장 마감·실적 (제작 06:55)
+evening = "20:30"                # 퇴근 뒤. 한국 장·AI 소식·오늘 밤 미국 일정 (제작 19:40)
+event = "now"                    # 미국 물가·고용 등 큰 지표가 나온 날만, 만들자마자
+deep = "11:00"                   # 토요일 롱폼: 기초부터 몰아보기 (config/basics.toml, 제작 08:00)
+weekly = "18:00"                 # 일요일 롱폼: 이번 주 등락 + 이유 + 다음 주 일정 (제작 15:00). 이날 20:30 쇼츠는 '다음 주 일정'
+
+[slot_hours]                     # 이 시간 안의 뉴스만 재료로
+morning = 15
+evening = 20
+event = 3
+deep = 190
+weekly = 168
+
+[sources]                        # tier 1 = 회사·기관 공식 발표(하나로 충분), 2 = 언론(서로 다른 매체 2곳 이상 필요)
+feeds = [
+  ["OpenAI", 1, "https://openai.com/news/rss.xml"],
+  ["Google AI", 1, "https://blog.google/technology/ai/rss/"],
+  ["Google DeepMind", 1, "https://deepmind.google/blog/rss.xml"],
+  ["NVIDIA", 1, "https://nvidianews.nvidia.com/releases.xml"],
+  ["Microsoft", 1, "https://blogs.microsoft.com/feed/"],
+  ["Mistral AI", 1, "https://mistral.ai/rss.xml"],
+  ["미 연준", 1, "https://www.federalreserve.gov/feeds/press_all.xml"],
+  ["미 증권거래위원회", 1, "https://www.sec.gov/news/pressreleases.rss"],
+  ["TechCrunch", 2, "https://techcrunch.com/category/artificial-intelligence/feed/"],
+  ["The Verge", 2, "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"],
+  ["Ars Technica", 2, "https://feeds.arstechnica.com/arstechnica/technology-lab"],
+  ["MIT Technology Review", 2, "https://www.technologyreview.com/feed/"],
+  ["BBC", 2, "https://feeds.bbci.co.uk/news/technology/rss.xml"],
+  ["CNBC", 2, "https://www.cnbc.com/id/19854910/device/rss/rss.html"],
+  ["CNBC", 2, "https://www.cnbc.com/id/10000664/device/rss/rss.html"],
+  ["The Block", 2, "https://www.theblock.co/rss.xml"],
+  ["Cointelegraph", 2, "https://cointelegraph.com/rss"],
+  ["연합뉴스", 2, "https://www.yna.co.kr/rss/economy.xml"],
+  ["AI타임스", 2, "https://www.aitimes.com/rss/allArticle.xml"],
+  ["한국경제", 2, "https://www.hankyung.com/feed/it"],
+  ["한국경제", 2, "https://www.hankyung.com/feed/finance"],
+  ["아시아경제", 2, "https://www.asiae.co.kr/rss/stock.htm"],
+  ["매일경제", 2, "https://www.mk.co.kr/rss/50200011/"],
+  ["전자신문", 2, "https://rss.etnews.com/Section901.xml"],
+  ["The Decoder", 2, "https://the-decoder.com/feed/"],            # 아래는 2026-12-29 추가: AI 새 모델·새 버전 소식을 더 넓게 (docs/TOPICS.md)
+  ["Wired", 2, "https://www.wired.com/feed/tag/ai/latest/rss"],
+  ["Engadget", 2, "https://www.engadget.com/rss.xml"],
+  ["지디넷코리아", 2, "https://feeds.feedburner.com/zdkorea"],
+  ["매일경제", 2, "https://www.mk.co.kr/rss/50300009/"],
+  ["블로터", 2, "https://www.bloter.net/rss/allArticle.xml"],
+  ["삼성전자 뉴스룸", 2, "https://news.samsung.com/kr/feed"],      # 회사 뉴스룸은 홍보 글이 섞여 있어 '공식 하나로 충분'(1)으로 두지 않는다
+  ["SK하이닉스 뉴스룸", 2, "https://news.skhynix.co.kr/feed/"],
+  ["Apple", 2, "https://www.apple.com/newsroom/rss-feed.rss"],
+]
+
+[topics]
+ai_first = 3                     # 최근 쇼츠 5편 가운데 AI 가 중심인 편이 이보다 적을 때, AI 후보가 제목 투표 2등이고 쓸모 3점이면 앞세운다. 억지로 고르지 않는다 (docs/TOPICS.md 5절). 0 이면 끔
+
+[demand]                         # 요즘 사람들이 보는 소재 파악용 (제목·조회수만 읽음, 베끼지 않음)
+handles = ["@example_a", "@example_b"]
+
+[playlists]                      # 재생목록 (이름, 설명). 주제는 대본을 쓸 때 정해지고, 올릴 때 자동으로 담긴다. 이름을 바꾸면 채널에도 반영된다
+chip = ["반도체", ""]
+datacenter = ["데이터센터", ""]
+ai = ["AI", ""]
+coin = ["코인", ""]
+economy = ["경제", ""]
+weekly = ["주간 정리", ""]
+deep = ["기초", ""]
+
+[media]
+clip_skip = ["도널드 트럼프"]     # 영상 편은 만들지 않을 인물 (정치)
+
+[people]                         # 인용·클립에 쓸 수 있는 인물 (이름 = 위키미디어 검색어)
+"젠슨 황" = "Jensen Huang"
+"샘 올트먼" = "Sam Altman"
+"일론 머스크" = "Elon Musk"
+"다리오 아모데이" = "Dario Amodei"
+"데미스 허사비스" = "Demis Hassabis"
+"사티아 나델라" = "Satya Nadella"
+"순다르 피차이" = "Sundar Pichai"
+"마크 저커버그" = "Mark Zuckerberg"
+"리사 수" = "Lisa Su"
+"제프리 힌턴" = "Geoffrey Hinton"
+"얀 르쿤" = "Yann LeCun"
+"도널드 트럼프" = "Donald Trump"
+"제롬 파월" = "Jerome Powell"
+"케빈 워시" = "Kevin Warsh"
+"이재용" = "Lee Jae-yong"
+"최태원" = "Chey Tae-won"
+
+[social]                         # 쇼츠를 인스타그램 릴스·틱톡에도 (aimoney/social.py, Buffer 이용)
+auto = false                     # 첫 편을 사람이 확인한 뒤 true 로

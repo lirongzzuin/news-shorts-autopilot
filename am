@@ -1,0 +1,5 @@
+#!/bin/zsh
+# 파이썬 환경은 육아 채널(~/filmcraft)의 것을 같이 쓴다 (1.4GB 를 새로 깔지 않으려고. 읽기만 함)
+# 로그인 셸에서는 Homebrew 의 옛 claude(2.1.84)가 먼저 잡히므로 nvm 쪽(최신)을 앞에 둔다
+for d in $HOME/.nvm/versions/node/*/bin(N); do [[ -x $d/claude ]] && export PATH=$d:$PATH; done
+cd "$(dirname "$0")" && exec "$HOME/filmcraft/.venv/bin/python" -B -m aimoney "$@"
